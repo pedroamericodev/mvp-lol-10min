@@ -64,7 +64,7 @@ As classes são equilibradas (o time azul vence cerca de 49,9% das partidas), en
 ## Notebook
 
 <!-- Badge: a URL do Colab é https://colab.research.google.com/github/<dono>/<repo>/blob/main/notebook/lol_10min.ipynb -->
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{REPO_SLUG}}/blob/main/notebook/lol_10min.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pedroamericodev/mvp-lol-10min/blob/main/notebook/lol_10min.ipynb)
 
 O notebook roda do início ao fim no Google Colab: abra pelo botão acima e use "Executar tudo". Ele baixa o dataset do Kaggle por URL, sem credencial, e imprime o SHA-256 do modelo exportado.
 
@@ -75,7 +75,7 @@ Requisito: Python 3.13.
 ### 1. Clonar e criar o ambiente virtual
 
 ```bash
-git clone {{REPO_URL}}
+git clone https://github.com/pedroamericodev/mvp-lol-10min.git
 ```
 
 Na pasta clonada:
