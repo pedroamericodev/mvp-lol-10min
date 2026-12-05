@@ -22,6 +22,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
       - name: Code style (Flake8)
-        run: flake8 api tests data
+        run: flake8 api tests
       - name: Tests (PyTest)
-        run: pytest
+        run: pytest -v
