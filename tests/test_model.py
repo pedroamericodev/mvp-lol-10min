@@ -1,6 +1,7 @@
 """Quality gate of the model: a model below the minimums must not ship."""
+import csv
+
 import numpy as np
-import pandas as pd
 import pytest
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
@@ -27,8 +28,11 @@ def as_row(scenario):
 
 @pytest.fixture(scope="module")
 def golden_xy():
-    frame = pd.read_csv(config.GOLDEN_PATH)
-    return frame[list(config.FEATURES)].to_numpy(dtype=float), frame[config.TARGET].to_numpy()
+    with open(config.GOLDEN_PATH, newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    features = np.array([[float(row[name]) for name in config.FEATURES] for row in rows])
+    target = np.array([int(row[config.TARGET]) for row in rows])
+    return features, target
 
 
 def test_accuracy_on_golden_dataset_meets_minimum(proba_fn, evaluator):
