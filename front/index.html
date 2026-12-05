@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src http://127.0.0.1:5000 http://localhost:5000; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Aos 10 minutos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <h1>Aos 10 minutos</h1>
+      <p class="lead">Chance de vitória do time azul em partidas ranqueadas de League of Legends (Diamante), a partir do estado do jogo aos 10 minutos.</p>
+    </header>
+
+    <form id="predict-form" novalidate>
+      <div class="group" id="group-gold_diff">
+        <label class="label" for="gold_diff">Diferença de ouro</label>
+        <p class="hint" id="hint-gold_diff">Ouro do azul menos o do vermelho. De -12000 a 12000.</p>
+        <p class="error" id="error-gold_diff" hidden></p>
+        <input class="input number" id="gold_diff" name="gold_diff" type="number" inputmode="numeric"
+               min="-12000" max="12000" step="1" value="0" required
+               aria-describedby="hint-gold_diff error-gold_diff">
+      </div>
+
+      <div class="group" id="group-xp_diff">
+        <label class="label" for="xp_diff">Diferença de experiência</label>
+        <p class="hint" id="hint-xp_diff">Experiência do azul menos a do vermelho. De -10000 a 10000.</p>
+        <p class="error" id="error-xp_diff" hidden></p>
+        <input class="input number" id="xp_diff" name="xp_diff" type="number" inputmode="numeric"
+               min="-10000" max="10000" step="1" value="0" required
+               aria-describedby="hint-xp_diff error-xp_diff">
+      </div>
+
+      <div class="group" id="group-blue_kills">
+        <label class="label" for="blue_kills">Abates do time azul</label>
+        <p class="hint" id="hint-blue_kills">De 0 a 30.</p>
+        <p class="error" id="error-blue_kills" hidden></p>
+        <input class="input number short" id="blue_kills" name="blue_kills" type="number" inputmode="numeric"
+               min="0" max="30" step="1" value="0" required
+               aria-describedby="hint-blue_kills error-blue_kills">
+      </div>
+
+      <div class="group" id="group-red_kills">
+        <label class="label" for="red_kills">Abates do time vermelho</label>
+        <p class="hint" id="hint-red_kills">De 0 a 30.</p>
+        <p class="error" id="error-red_kills" hidden></p>
+        <input class="input number short" id="red_kills" name="red_kills" type="number" inputmode="numeric"
+               min="0" max="30" step="1" value="0" required
+               aria-describedby="hint-red_kills error-red_kills">
+      </div>
+
+      <div class="group" id="group-blue_towers">
+        <label class="label" for="blue_towers">Torres destruídas pelo time azul</label>
+        <p class="hint" id="hint-blue_towers">De 0 a 4.</p>
+        <p class="error" id="error-blue_towers" hidden></p>
+        <input class="input number short" id="blue_towers" name="blue_towers" type="number" inputmode="numeric"
+               min="0" max="4" step="1" value="0" required
+               aria-describedby="hint-blue_towers error-blue_towers">
+      </div>
+
+      <div class="group" id="group-red_towers">
+        <label class="label" for="red_towers">Torres destruídas pelo time vermelho</label>
+        <p class="hint" id="hint-red_towers">De 0 a 4.</p>
+        <p class="error" id="error-red_towers" hidden></p>
+        <input class="input number short" id="red_towers" name="red_towers" type="number" inputmode="numeric"
+               min="0" max="4" step="1" value="0" required
+               aria-describedby="hint-red_towers error-red_towers">
+      </div>
+
+      <div class="group" id="group-dragon">
+        <fieldset class="fieldset" aria-describedby="hint-dragon error-dragon">
+          <legend class="label">Dragão</legend>
+          <p class="hint" id="hint-dragon">Quem pegou o dragão até os 10 minutos.</p>
+          <p class="error" id="error-dragon" hidden></p>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="dragon" value="blue"> Time azul</label>
+            <label class="radio"><input type="radio" name="dragon" value="red"> Time vermelho</label>
+            <label class="radio"><input type="radio" name="dragon" value="none" checked> Ninguém</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="group" id="group-herald">
+        <fieldset class="fieldset" aria-describedby="hint-herald error-herald">
+          <legend class="label">Arauto</legend>
+          <p class="hint" id="hint-herald">Quem pegou o Arauto do Vale até os 10 minutos.</p>
+          <p class="error" id="error-herald" hidden></p>
+          <div class="radios">
+            <label class="radio"><input type="radio" name="herald" value="blue"> Time azul</label>
+            <label class="radio"><input type="radio" name="herald" value="red"> Time vermelho</label>
+            <label class="radio"><input type="radio" name="herald" value="none" checked> Ninguém</label>
+          </div>
+        </fieldset>
+      </div>
+
+      <p class="error form-error" id="form-error" role="alert" hidden></p>
+      <button class="button" id="submit" type="submit">Calcular chance</button>
+    </form>
+
+    <section class="result" id="result" aria-live="polite" aria-atomic="true">
+      <h2 class="visually-hidden">Resultado</h2>
+      <div id="result-content" hidden>
+        <p class="result-main" id="result-main"></p>
+        <div class="bar" aria-hidden="true">
+          <span class="bar-blue" id="bar-blue"></span>
+          <span class="bar-red" id="bar-red"></span>
+        </div>
+        <p class="bar-legend">
+          <span class="legend-blue" id="legend-blue"></span>
+          <span class="legend-red" id="legend-red"></span>
+        </p>
+        <p class="explanation" id="result-explanation"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="disclaimer">
+    <p>Demonstração educacional, não prevê partidas reais com garantia.</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
