@@ -1,0 +1,14 @@
+# Tools for tests and code style (not needed to run the API)
+-r api/requirements.txt
+pytest==9.2.0
+flake8==7.5.0
+
+# Transitive dependencies, pinned for reproducible installs
+colorama==0.4.6
+iniconfig==2.3.1
+mccabe==0.7.0
+packaging==26.4
+pluggy==1.7.0
+pycodestyle==2.15.0
+pyflakes==4.1.0
+Pygments==2.21.0
