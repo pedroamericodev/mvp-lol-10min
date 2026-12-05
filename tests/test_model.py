@@ -8,9 +8,8 @@ from sklearn.linear_model import LogisticRegression
 import config
 from conftest import make_proba_fn
 
-# The provisional model reaches accuracy 0.7166 and ROC-AUC 0.8068 on the golden dataset.
-# The minimums sit a little below that, so a worse retrained model fails.
-# To be reviewed when the final model chosen in the notebook replaces the provisional one.
+# The final model (logistic regression, notebook) reaches accuracy 0.7166 and ROC-AUC 0.8068
+# on the golden dataset; the minimums sit a little below that, so a worse model fails.
 MIN_ACCURACY = 0.70
 MIN_ROC_AUC = 0.78
 

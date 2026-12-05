@@ -39,14 +39,14 @@ Por que diferenças e não as 40 colunas:
 
 ## Resultados
 
-Modelo escolhido: **{{MODELO}}**. Seis algoritmos foram comparados com validação cruzada estratificada de 10 folds, com busca de hiperparâmetros e calibração de probabilidade. Métricas no conjunto de teste (holdout de 20%, 1.976 partidas, `random_state=42`):
+Modelo escolhido: **regressão logística (padronização + LogisticRegression, C=10)**. Seis algoritmos foram comparados com validação cruzada estratificada de 10 folds, com busca de hiperparâmetros e verificação da calibração das probabilidades (a calibração extra não melhorou o Brier score, então não foi aplicada). Métricas no conjunto de teste (holdout de 20%, 1.976 partidas, `random_state=42`):
 
 | Métrica | Resultado |
 |---|---|
-| Acurácia | {{ACCURACY}} |
-| F1 | {{F1}} |
-| ROC-AUC | {{ROC_AUC}} |
-| Brier score | {{BRIER}} |
+| Acurácia | 0,717 |
+| F1 | 0,718 |
+| ROC-AUC | 0,807 |
+| Brier score | 0,180 |
 
 As classes são equilibradas (o time azul vence cerca de 49,9% das partidas), então a acurácia de referência de um modelo que chuta sempre o mesmo lado fica perto de 50%.
 
@@ -64,7 +64,7 @@ As classes são equilibradas (o time azul vence cerca de 49,9% das partidas), en
 ## Notebook
 
 <!-- Badge: a URL do Colab é https://colab.research.google.com/github/<dono>/<repo>/blob/main/notebook/lol_10min.ipynb -->
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]({{REPO_URL}}/blob/main/notebook/lol_10min.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{{REPO_SLUG}}/blob/main/notebook/lol_10min.ipynb)
 
 O notebook roda do início ao fim no Google Colab: abra pelo botão acima e use "Executar tudo". Ele baixa o dataset do Kaggle por URL, sem credencial, e imprime o SHA-256 do modelo exportado.
 
@@ -168,7 +168,7 @@ pytest
 flake8
 ```
 
-- **Golden dataset.** O modelo é avaliado no holdout (`api/model/golden_test.csv`) e precisa de acurácia mínima de {{MIN_ACCURACY}} e ROC-AUC mínimo de {{MIN_ROC_AUC}}. Um modelo retreinado abaixo disso reprova.
+- **Golden dataset.** O modelo é avaliado no holdout (`api/model/golden_test.csv`) e precisa de acurácia mínima de 0,70 e ROC-AUC mínimo de 0,78. Um modelo retreinado abaixo disso reprova.
 - **Teste de mutação.** O mesmo critério é aplicado a um modelo inútil (classe majoritária) e a um modelo treinado com rótulos embaralhados; os dois precisam reprovar, o que mostra que o teste distingue modelo bom de modelo ruim.
 - **Valores limite.** Entradas nos extremos de cada faixa são aceitas e um passo além é recusado com 422.
 - **Integridade.** Um arquivo de modelo com SHA-256 diferente do registrado é recusado.

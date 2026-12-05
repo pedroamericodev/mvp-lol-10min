@@ -8,7 +8,7 @@ ficam em `api/config.py`; este arquivo explica o formato.
 - "League of Legends Diamond Ranked Games (10 min)", Kaggle, autor Yi Lan Ma (`bobbyscience`),
   licença CC0: Public Domain. 9.879 partidas, 40 colunas, sem faltantes, `blueWins` ~ 49,9%.
 - URL usada no notebook (zip com `high_diamond_ranked_10min.csv`), precisa de cabeçalho User-Agent:
-  `pd.read_csv(URL, compression="zip", storage_options={"User-Agent": "Mozilla/5.0"})` com
+  `pd.read_csv(URL, compression="zip", storage_options={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})` com
   `URL = "https://www.kaggle.com/api/v1/datasets/download/bobbyscience/league-of-legends-diamond-ranked-games-10-min"`.
 - Redundâncias verificadas: `blueKills == redDeaths`, `blueGoldDiff == -redGoldDiff`,
   no máximo 1 dragão e 1 arauto por partida até os 10 min, `blueFirstBlood + redFirstBlood == 1`.
@@ -41,8 +41,7 @@ Alvo: `blue_wins` (= `blueWins`, 1 = time azul venceu).
   `predict_proba` e `classes_ == [0, 1]`; padronização dentro do pipeline.
 - SHA-256 do arquivo em `config.MODEL_SHA256`; `ModelLoader` recusa arquivo com hash diferente.
 - scikit-learn fixado em 1.9.1 (pickle não é portável entre versões).
-- O modelo atual é provisório (regressão logística, acurácia 0,717 e ROC-AUC 0,807 no holdout);
-  será trocado pelo modelo escolhido no notebook.
+- Modelo final do notebook: regressão logística (C=10), acurácia 0,717, F1 0,718, ROC-AUC 0,807 e Brier 0,180 no holdout.
 
 ## API
 

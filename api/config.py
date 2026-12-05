@@ -6,7 +6,7 @@ API_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = API_DIR / "model" / "lol_model.pkl"
 # SHA-256 printed by the notebook when the model was exported.
-MODEL_SHA256 = "f368e6d8a3bf4887e8d13653be65930e9cf90d36d79938d26d07e109773f1f83"
+MODEL_SHA256 = "c373425cb0e1c49cec6ae7c37c22e4bd2a8431921cad09313dbbe5ebc2e9fe47"
 GOLDEN_PATH = API_DIR / "model" / "golden_test.csv"
 
 # Model input, in this exact order (blue team minus red team, at 10 minutes).
