@@ -65,6 +65,25 @@ O app não usa segredo: não há chave de API, senha, token nem conexão com ser
 - CORS só para `http://127.0.0.1:8000` e `http://localhost:8000`, configurável pela variável `CORS_ORIGINS`.
 - A API responde com `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`: as respostas JSON não podem carregar recurso nem ser embutidas em frame. O Swagger em `/openapi` é a exceção, porque precisa de scripts e estilos para funcionar.
 
+## Priorização dos riscos (DREAD)
+
+Notas de 1 (baixo) a 3 (alto) para Dano, Reprodutibilidade, Explorabilidade, Usuários afetados e Descoberta, considerando o app como ele roda hoje (local, em `127.0.0.1`).
+
+| Risco | D | R | E | A | D | Total | Tratamento |
+|---|---|---|---|---|---|---|---|
+| `.pkl` malicioso executando código ao carregar | 3 | 2 | 1 | 1 | 1 | 8 | Hash SHA-256 conferido antes do `pickle.loads` |
+| Dependência com vulnerabilidade conhecida | 2 | 2 | 1 | 1 | 2 | 8 | Versões exatas; atualização só por mudança explícita e CI |
+| Rajada de requisições (DoS) | 1 | 3 | 2 | 1 | 2 | 9 | Corpo limitado a 2 KB e custo constante por predição; sem rate limit (aceito para demo local) |
+| Entrada manipulada (tipo, faixa, campo extra) | 1 | 3 | 2 | 1 | 3 | 10 | Validação pydantic com 422, coberta por testes de valor limite |
+
+A entrada manipulada tem a maior nota porque é a mais fácil de tentar, e por isso é a mais testada. O pickle tem o maior dano, e por isso o carregamento é barrado pelo hash.
+
+## SAST, DAST e verificação de dependências
+
+- Análise estática: o Flake8 roda na CI a cada push. Ele cobre estilo e erros de código (PEP 8, nomes não usados, imports), não vulnerabilidades. Um SAST de segurança, como o Bandit, é a evolução natural.
+- Teste dinâmico: os testes de API (`tests/test_api.py`) exercitam o app rodando com entradas inválidas, corpo grande, JSON malformado, método e rota errados, e conferem os cabeçalhos de segurança e a ausência de detalhe interno no erro. É um DAST mínimo, automatizado; uma varredura como a do OWASP ZAP fica para uma versão exposta à rede.
+- Dependências (BOM): `api/requirements.txt` e `requirements-dev.txt` funcionam como a lista de materiais do app, com versões exatas, transitivas incluídas. A checagem dessa lista contra bases de vulnerabilidades (por exemplo `pip-audit`) é o próximo passo para a CI.
+
 ## Limitações conhecidas
 
 - Sem autenticação e sem rate limit: é uma demo local, que escuta só em `127.0.0.1`.
