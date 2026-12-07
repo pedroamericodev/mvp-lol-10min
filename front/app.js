@@ -220,11 +220,32 @@ function points(impact) {
   return (impact * 100).toFixed(1).replace(".", ",") + " p.p.";
 }
 
-/** The factors that favour a team, largest first, at most FACTORS_SHOWN; null when the API sends none (older API). */
-function pickFactors(data) {
+/** Team ahead on each feature in the scenario sent ("blue", "red" or "" when tied). */
+function aheadSides(body) {
+  const sign = (value) => (value > 0 ? "blue" : value < 0 ? "red" : "");
+  const owner = (value) => (value === "none" ? "" : value);
+  return {
+    gold_diff: sign(body.gold_diff),
+    xp_diff: sign(body.xp_diff),
+    kills_diff: sign(body.blue_kills - body.red_kills),
+    towers_diff: sign(body.blue_towers - body.red_towers),
+    dragons_diff: owner(body.dragon),
+    heralds_diff: owner(body.herald),
+  };
+}
+
+/**
+ * The factors that favour a team, largest first, at most FACTORS_SHOWN; null when the API
+ * sends none (older API). A factor whose weight points to the team that is behind on it
+ * (kills and towers, once gold is counted, can carry a slightly negative weight) is left
+ * out: it is a side effect of correlated features, not something a reader can act on.
+ */
+function pickFactors(data, body) {
   if (!data || !Array.isArray(data.factors)) return null;
+  const ahead = body ? aheadSides(body) : {};
   return data.factors
     .filter((item) => item && SIDE_NAMES[item.favors] && Number.isFinite(Number(item.impact)))
+    .filter((item) => !ahead[item.feature] || ahead[item.feature] === item.favors)
     .sort((a, b) => Number(b.impact) - Number(a.impact))
     .slice(0, FACTORS_SHOWN);
 }
@@ -258,8 +279,8 @@ function factorItem(item, rank, largest) {
   return li;
 }
 
-function showFactors(data) {
-  const factors = pickFactors(data);
+function showFactors(data, body) {
+  const factors = pickFactors(data, body);
   $("factors").hidden = factors === null;
   if (factors === null) return;
   const largest = factors.length ? Number(factors[0].impact) : 0;
@@ -282,7 +303,7 @@ function showResult(data, body) {
   $("legend-blue").textContent = percent(blue);
   $("legend-red").textContent = percent(red);
   $("result-explanation").textContent = String(data.explanation || "");
-  showFactors(data);
+  showFactors(data, body);
   $("rare-note").hidden = !isRareScenario(body);
   $("result-content").hidden = false;
 }
