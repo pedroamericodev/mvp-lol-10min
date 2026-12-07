@@ -12,3 +12,6 @@ venv/
 # Full dataset is loaded by URL; only the golden sample (api/model/golden_test.csv) is versioned
 data/
 *.zip
+
+# Private notes
+docs/roteiro-video.md

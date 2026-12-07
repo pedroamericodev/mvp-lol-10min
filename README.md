@@ -64,7 +64,7 @@ As classes são equilibradas (o time azul vence cerca de 49,9% das partidas), en
 | `api/` | API em Flask com flask-openapi3; modelo e golden dataset em `api/model/` |
 | `front/` | Front-end em HTML, CSS e JavaScript puros |
 | `tests/` | Testes com PyTest: desempenho no golden dataset, mutação, valores limite, integridade do modelo e API |
-| `docs/` | Contrato interno entre as partes e roteiro do vídeo |
+| `docs/` | Contrato interno entre as partes |
 | `.github/workflows/` | GitHub Actions: Flake8 e PyTest a cada push |
 
 ## Notebook
