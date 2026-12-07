@@ -63,6 +63,14 @@ Resposta 200:
   "blue_win_probability": 0.7312,
   "red_win_probability": 0.2688,
   "top_factor": {"feature": "gold_diff", "label": "diferença de ouro", "impact": 0.18},
+  "factors": [
+    {"feature": "gold_diff", "label": "diferença de ouro", "impact": 0.18, "favors": "blue"},
+    {"feature": "xp_diff", "label": "diferença de experiência", "impact": 0.06, "favors": "blue"},
+    {"feature": "dragons_diff", "label": "dragão", "impact": 0.05, "favors": "blue"},
+    {"feature": "towers_diff", "label": "diferença de torres", "impact": 0.02, "favors": "red"},
+    {"feature": "kills_diff", "label": "diferença de abates", "impact": 0.002, "favors": "red"},
+    {"feature": "heralds_diff", "label": "arauto", "impact": 0.0, "favors": "none"}
+  ],
   "explanation": "Neste cenário, o fator mais associado à probabilidade é a diferença de ouro: ...",
   "disclaimer": "Demonstração educacional, não prevê partidas reais com garantia."
 }
@@ -71,6 +79,12 @@ Resposta 200:
 - `top_factor`: para cada feature, troca o valor por 0 (times empatados naquele quesito) e mede a
   variação absoluta da probabilidade; a de maior variação é o fator. `impact` é essa variação
   (0 a 1). Funciona com qualquer modelo. A frase descreve associação, nunca causa.
+- `factors`: as 6 features com o mesmo cálculo do `top_factor`, ordenadas por `impact` decrescente
+  (empate na ordem de `config.FEATURES`). Cada item é `{feature, label, impact, favors}`, com
+  `favors` igual a `blue` se a chance do azul com o valor real é maior que com a feature em 0,
+  `red` se é menor e `none` se é igual (feature já em 0). `top_factor` é `factors[0]` sem
+  `favors`. No modelo treinado, abates e torres têm peso levemente negativo com o ouro já na
+  conta, então podem favorecer o time que está atrás nesses quesitos.
 - Erros: 422 entrada inválida (`{"message": "Entrada inválida.", "errors": [{"field", "message"}]}`),
   413 corpo acima de `MAX_REQUEST_BYTES`, 404/405 genéricos, 500 sem detalhes internos.
 - Cabeçalhos de segurança em toda resposta: `X-Content-Type-Options: nosniff`,

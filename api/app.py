@@ -5,7 +5,7 @@ from flask_openapi3 import Info, OpenAPI, Tag
 from werkzeug.exceptions import HTTPException
 
 import config
-from explainer import explain, top_factor
+from explainer import explain, factors, top_factor_of
 from model_loader import ModelLoader
 from predictor import Predictor, build_features
 from schemas import ErrorResponse, PredictBody, PredictResponse
@@ -79,11 +79,13 @@ def create_app(model_path=config.MODEL_PATH, model_sha256=config.MODEL_SHA256):
         """Chance de vitória de cada time e o fator mais associado a ela."""
         row = build_features(body)
         blue_chance = predictor.blue_chance(row)
-        factor = top_factor(predictor, row)
+        all_factors = factors(predictor, row)
+        factor = top_factor_of(all_factors)
         response = PredictResponse(
             blue_win_probability=round(blue_chance, 4),
             red_win_probability=round(1 - blue_chance, 4),
             top_factor=factor,
+            factors=all_factors,
             explanation=explain(factor, row),
             disclaimer=config.DISCLAIMER)
         return jsonify(response.model_dump())

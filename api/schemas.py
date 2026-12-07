@@ -39,12 +39,20 @@ class TopFactor(BaseModel):
     impact: float = Field(..., description="Variação absoluta da probabilidade (0 a 1)")
 
 
+class Factor(TopFactor):
+    """One feature, its impact on the probability and the side its real value favors."""
+
+    favors: Literal["blue", "red", "none"] = Field(
+        ..., description="Time favorecido pelo valor real (none se a feature já é 0)")
+
+
 class PredictResponse(BaseModel):
-    """Chance of each team winning, the most influential factor and a fixed disclaimer."""
+    """Chance of each team winning, the factors behind it and a fixed disclaimer."""
 
     blue_win_probability: float
     red_win_probability: float
     top_factor: TopFactor
+    factors: List[Factor] = Field(..., description="As 6 features, da mais à menos influente")
     explanation: str
     disclaimer: str
 
