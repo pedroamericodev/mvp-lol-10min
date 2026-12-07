@@ -16,6 +16,21 @@ const OWNERS = ["blue", "red", "none"];
 const ALL_FIELDS = Object.keys(NUMBER_FIELDS).concat(CHOICE_FIELDS);
 const SLIDER_FIELDS = ["gold_diff", "xp_diff"];
 const SLIDER_UNITS = { gold_diff: "de ouro", xp_diff: "de experiência" };
+const STEPPER_FIELDS = ["blue_kills", "red_kills", "blue_towers", "red_towers"];
+
+// One mouse-wheel notch moves a slider this much (5 keyboard steps).
+const WHEEL_SLIDER_STEP = 500;
+// Pixels of wheel delta that count as one notch (Chrome and Edge send 100 per notch).
+const WHEEL_NOTCH_PX = 100;
+
+// Rare-scenario rule, measured on api/model/golden_test.csv (1,976 games):
+// gold and XP point to opposite teams and both differences are at least 750.
+// It matches 25 games (1.27%). For comparison: 500 -> 60 (3.04%), 700 -> 32 (1.62%),
+// 1000 -> 6 (0.30%), 1500 -> 0.
+const RARE_OPPOSITE_MIN = 750;
+
+const FACTORS_SHOWN = 3;
+const SIDE_NAMES = { blue: "azul", red: "vermelho" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -64,6 +79,40 @@ function step(name, delta) {
   const current = /^\d+$/.test(input.value.trim()) ? Number(input.value) : 0;
   input.value = Math.min(max, Math.max(min, current + delta));
   setFieldError(name, "");
+}
+
+/* ---------- mouse wheel (sliders and scoreboards) ---------- */
+
+// Scrolling up increases the value: on a slider that pulls towards blue, on a
+// scoreboard it adds one. The page only stops scrolling while the pointer is
+// over the control.
+function wheelNotches(event, control) {
+  if (event.deltaMode !== 0) return -Math.sign(event.deltaY); // lines or pages: one notch per event
+  control.wheelRest = (control.wheelRest || 0) - event.deltaY;
+  const notches = Math.trunc(control.wheelRest / WHEEL_NOTCH_PX);
+  control.wheelRest -= notches * WHEEL_NOTCH_PX;
+  return notches;
+}
+
+function onSliderWheel(event) {
+  if (event.deltaY === 0) return;
+  event.preventDefault();
+  const input = event.currentTarget;
+  const notches = wheelNotches(event, input);
+  if (!notches) return;
+  const { min, max } = NUMBER_FIELDS[input.id];
+  const next = Math.min(max, Math.max(min, Number(input.value) + notches * WHEEL_SLIDER_STEP));
+  if (next === Number(input.value)) return;
+  input.value = next;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function onStepperWheel(event) {
+  if (event.deltaY === 0) return;
+  event.preventDefault();
+  const group = event.currentTarget;
+  const notches = wheelNotches(event, group);
+  if (notches) step(group.id.replace("group-", ""), notches);
 }
 
 /* ---------- field errors ---------- */
@@ -150,7 +199,50 @@ function showServerErrors(body) {
   if (!shown) setFormError("Entrada inválida. Confira os valores e tente de novo.");
 }
 
-function showResult(data) {
+/* ---------- result details ---------- */
+
+function isRareScenario(body) {
+  const gold = body.gold_diff;
+  const xp = body.xp_diff;
+  return gold * xp < 0 && Math.abs(gold) >= RARE_OPPOSITE_MIN && Math.abs(xp) >= RARE_OPPOSITE_MIN;
+}
+
+function points(impact) {
+  return (impact * 100).toFixed(1).replace(".", ",") + " p.p.";
+}
+
+/** The first factors that favour a team; an empty list when the API sends none (older API). */
+function pickFactors(data) {
+  if (!data || !Array.isArray(data.factors)) return [];
+  return data.factors
+    .filter((item) => item && SIDE_NAMES[item.favors] && Number.isFinite(Number(item.impact)))
+    .slice(0, FACTORS_SHOWN);
+}
+
+function factorItem(item) {
+  const li = document.createElement("li");
+  li.className = "factor";
+  li.dataset.side = item.favors;
+  const label = document.createElement("span");
+  label.className = "factor-label";
+  label.textContent = String(item.label || item.feature || "");
+  const value = document.createElement("span");
+  value.className = "factor-points";
+  value.textContent = points(Number(item.impact));
+  const side = document.createElement("span");
+  side.className = "factor-side";
+  side.textContent = "a favor do " + SIDE_NAMES[item.favors];
+  li.append(label, value, side);
+  return li;
+}
+
+function showFactors(data) {
+  const factors = pickFactors(data);
+  $("factors-list").replaceChildren(...factors.map(factorItem));
+  $("factors").hidden = factors.length === 0;
+}
+
+function showResult(data, body) {
   const blue = Number(data.blue_win_probability);
   const red = Number(data.red_win_probability);
   let headline = "Jogo aberto: nenhum time é favorito";
@@ -164,6 +256,8 @@ function showResult(data) {
   $("legend-blue").textContent = percent(blue);
   $("legend-red").textContent = percent(red);
   $("result-explanation").textContent = String(data.explanation || "");
+  showFactors(data);
+  $("rare-note").hidden = !isRareScenario(body);
   $("result-content").hidden = false;
 }
 
@@ -181,7 +275,7 @@ async function predict(body) {
   }
   const data = await response.json().catch(() => null);
   if (response.ok && data) {
-    showResult(data);
+    showResult(data, body);
   } else if (response.status === 422) {
     showServerErrors(data);
     focusFirstError();
@@ -219,6 +313,14 @@ SLIDER_FIELDS.forEach((name) => {
     updateSlider(name);
   });
   updateSlider(name);
+});
+
+SLIDER_FIELDS.forEach((name) => {
+  $(name).addEventListener("wheel", onSliderWheel, { passive: false });
+});
+
+STEPPER_FIELDS.forEach((name) => {
+  $("group-" + name).addEventListener("wheel", onStepperWheel, { passive: false });
 });
 
 document.querySelectorAll(".step").forEach((button) => {

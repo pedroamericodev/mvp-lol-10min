@@ -55,6 +55,52 @@ h1 {
   font-size: 1.125rem;
 }
 
+/* ---------- how a game works ---------- */
+
+.how {
+  margin: 0 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.how-summary {
+  padding: 14px 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.how-summary:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.how-body {
+  padding: 0 20px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.how-body p {
+  margin: 14px 0 12px;
+}
+
+.how-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.how-list dt {
+  font-weight: 600;
+}
+
+.how-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+
 /* ---------- form ---------- */
 
 #predict-form {
@@ -125,6 +171,11 @@ h1 {
   margin: 0 0 10px;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+.hint-why {
+  margin-bottom: 4px;
+  color: var(--text);
 }
 
 .error {
@@ -435,6 +486,70 @@ h1 {
   color: var(--muted);
 }
 
+.factors {
+  margin: 0 0 20px;
+}
+
+.factors-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.factors-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.factor {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0 8px 12px;
+  border-left: 3px solid var(--line);
+}
+
+.factor + .factor {
+  margin-top: 6px;
+}
+
+.factor[data-side="blue"] {
+  border-left-color: var(--blue);
+}
+
+.factor[data-side="red"] {
+  border-left-color: var(--red);
+}
+
+.factor-points {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.factor-side {
+  min-width: 9.5ch;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.factor[data-side="blue"] .factor-side {
+  color: var(--blue);
+}
+
+.factor[data-side="red"] .factor-side {
+  color: var(--red);
+}
+
+.rare-note {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
 /* ---------- fixed disclaimer ---------- */
 
 .disclaimer {
@@ -482,5 +597,21 @@ h1 {
 
   .step {
     width: 38px;
+  }
+
+  .how-list {
+    grid-template-columns: 1fr;
+  }
+
+  .how-list dd {
+    margin-bottom: 6px;
+  }
+
+  .factor {
+    grid-template-columns: 1fr auto;
+  }
+
+  .factor-side {
+    grid-column: 1 / -1;
   }
 }
