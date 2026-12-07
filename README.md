@@ -45,7 +45,7 @@ Por que diferenças e não as 40 colunas:
 
 ## Resultados
 
-Modelo escolhido: **regressão logística (padronização + LogisticRegression, C=10)**. Seis algoritmos foram comparados com validação cruzada estratificada de 10 folds, com busca de hiperparâmetros e verificação da calibração das probabilidades (a calibração extra não melhorou o Brier score, então não foi aplicada). Métricas no conjunto de teste (holdout de 20%, 1.976 partidas, `random_state=42`):
+Modelo escolhido: **regressão logística (padronização + LogisticRegression, C=10)**. Seis algoritmos (entre eles KNN, árvore de classificação, Naive Bayes e SVM) foram comparados com validação cruzada estratificada de 10 folds; para cada um, a padronização, a normalização e os dados sem transformação foram comparados, e todos passaram por busca de hiperparâmetros, com verificação da calibração das probabilidades (a calibração extra não melhorou o Brier score, então não foi aplicada). Métricas no conjunto de teste (holdout de 20%, 1.976 partidas, `random_state=42`):
 
 | Métrica | Resultado |
 |---|---|
