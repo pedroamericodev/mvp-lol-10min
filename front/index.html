@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; connect-src http://127.0.0.1:5000 http://localhost:5000; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Aos 10 minutos</title>
+  <title>Win Condition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
@@ -15,90 +16,104 @@
 <body>
   <main class="page">
     <header class="header">
-      <h1>Aos 10 minutos</h1>
-      <p class="lead">Chance de vitória do time azul em partidas ranqueadas de League of Legends (Diamante), a partir do estado do jogo aos 10 minutos.</p>
+      <h1>Win Condition</h1>
+      <p class="lead">Chance de vitória de cada time em partidas ranqueadas de League of Legends (Diamante), a partir do placar aos 10 minutos.</p>
     </header>
 
     <form id="predict-form" novalidate>
+      <div class="teams" aria-hidden="true">
+        <span class="team team-blue">Time azul</span>
+        <span class="team team-red">Time vermelho</span>
+      </div>
+
       <div class="group" id="group-gold_diff">
-        <label class="label" for="gold_diff">Diferença de ouro</label>
-        <p class="hint" id="hint-gold_diff">Ouro do azul menos o do vermelho. De -12000 a 12000.</p>
+        <div class="row-head">
+          <label class="label" for="gold_diff">Vantagem de ouro</label>
+          <output class="readout" id="readout-gold_diff" for="gold_diff">Empate</output>
+        </div>
+        <p class="hint" id="hint-gold_diff">Puxe para o lado do time que está na frente.</p>
         <p class="error" id="error-gold_diff" hidden></p>
-        <input class="input number" id="gold_diff" name="gold_diff" type="number" inputmode="numeric"
-               min="-12000" max="12000" step="1" value="0" required
+        <input class="slider" id="gold_diff" name="gold_diff" type="range"
+               min="-12000" max="12000" step="100" value="0"
                aria-describedby="hint-gold_diff error-gold_diff">
       </div>
 
       <div class="group" id="group-xp_diff">
-        <label class="label" for="xp_diff">Diferença de experiência</label>
-        <p class="hint" id="hint-xp_diff">Experiência do azul menos a do vermelho. De -10000 a 10000.</p>
+        <div class="row-head">
+          <label class="label" for="xp_diff">Vantagem de experiência</label>
+          <output class="readout" id="readout-xp_diff" for="xp_diff">Empate</output>
+        </div>
+        <p class="hint" id="hint-xp_diff">Puxe para o lado do time que está na frente.</p>
         <p class="error" id="error-xp_diff" hidden></p>
-        <input class="input number" id="xp_diff" name="xp_diff" type="number" inputmode="numeric"
-               min="-10000" max="10000" step="1" value="0" required
+        <input class="slider" id="xp_diff" name="xp_diff" type="range"
+               min="-10000" max="10000" step="100" value="0"
                aria-describedby="hint-xp_diff error-xp_diff">
       </div>
 
-      <div class="group" id="group-blue_kills">
-        <label class="label" for="blue_kills">Abates do time azul</label>
-        <p class="hint" id="hint-blue_kills">De 0 a 30.</p>
+      <fieldset class="group score" id="group-kills">
+        <legend class="label">Abates</legend>
         <p class="error" id="error-blue_kills" hidden></p>
-        <input class="input number short" id="blue_kills" name="blue_kills" type="number" inputmode="numeric"
-               min="0" max="30" step="1" value="0" required
-               aria-describedby="hint-blue_kills error-blue_kills">
-      </div>
-
-      <div class="group" id="group-red_kills">
-        <label class="label" for="red_kills">Abates do time vermelho</label>
-        <p class="hint" id="hint-red_kills">De 0 a 30.</p>
         <p class="error" id="error-red_kills" hidden></p>
-        <input class="input number short" id="red_kills" name="red_kills" type="number" inputmode="numeric"
-               min="0" max="30" step="1" value="0" required
-               aria-describedby="hint-red_kills error-red_kills">
-      </div>
+        <div class="score-line">
+          <div class="stepper stepper-blue" id="group-blue_kills">
+            <button class="step" type="button" data-target="blue_kills" data-delta="-1" aria-label="Menos um abate do time azul">−</button>
+            <input class="count" id="blue_kills" name="blue_kills" type="number" inputmode="numeric"
+                   min="0" max="30" step="1" value="0" aria-label="Abates do time azul">
+            <button class="step" type="button" data-target="blue_kills" data-delta="1" aria-label="Mais um abate do time azul">+</button>
+          </div>
+          <span class="versus" aria-hidden="true">x</span>
+          <div class="stepper stepper-red" id="group-red_kills">
+            <button class="step" type="button" data-target="red_kills" data-delta="-1" aria-label="Menos um abate do time vermelho">−</button>
+            <input class="count" id="red_kills" name="red_kills" type="number" inputmode="numeric"
+                   min="0" max="30" step="1" value="0" aria-label="Abates do time vermelho">
+            <button class="step" type="button" data-target="red_kills" data-delta="1" aria-label="Mais um abate do time vermelho">+</button>
+          </div>
+        </div>
+      </fieldset>
 
-      <div class="group" id="group-blue_towers">
-        <label class="label" for="blue_towers">Torres destruídas pelo time azul</label>
-        <p class="hint" id="hint-blue_towers">De 0 a 4.</p>
+      <fieldset class="group score" id="group-towers">
+        <legend class="label">Torres destruídas</legend>
+        <p class="hint">Aos 10 minutos só caem torres externas; nos dados, nenhum time passou de 4.</p>
         <p class="error" id="error-blue_towers" hidden></p>
-        <input class="input number short" id="blue_towers" name="blue_towers" type="number" inputmode="numeric"
-               min="0" max="4" step="1" value="0" required
-               aria-describedby="hint-blue_towers error-blue_towers">
-      </div>
-
-      <div class="group" id="group-red_towers">
-        <label class="label" for="red_towers">Torres destruídas pelo time vermelho</label>
-        <p class="hint" id="hint-red_towers">De 0 a 4.</p>
         <p class="error" id="error-red_towers" hidden></p>
-        <input class="input number short" id="red_towers" name="red_towers" type="number" inputmode="numeric"
-               min="0" max="4" step="1" value="0" required
-               aria-describedby="hint-red_towers error-red_towers">
-      </div>
-
-      <div class="group" id="group-dragon">
-        <fieldset class="fieldset" aria-describedby="hint-dragon error-dragon">
-          <legend class="label">Dragão</legend>
-          <p class="hint" id="hint-dragon">Quem pegou o dragão até os 10 minutos.</p>
-          <p class="error" id="error-dragon" hidden></p>
-          <div class="radios">
-            <label class="radio"><input type="radio" name="dragon" value="blue"> Time azul</label>
-            <label class="radio"><input type="radio" name="dragon" value="red"> Time vermelho</label>
-            <label class="radio"><input type="radio" name="dragon" value="none" checked> Ninguém</label>
+        <div class="score-line">
+          <div class="stepper stepper-blue" id="group-blue_towers">
+            <button class="step" type="button" data-target="blue_towers" data-delta="-1" aria-label="Menos uma torre do time azul">−</button>
+            <input class="count" id="blue_towers" name="blue_towers" type="number" inputmode="numeric"
+                   min="0" max="4" step="1" value="0" aria-label="Torres destruídas pelo time azul">
+            <button class="step" type="button" data-target="blue_towers" data-delta="1" aria-label="Mais uma torre do time azul">+</button>
           </div>
-        </fieldset>
-      </div>
-
-      <div class="group" id="group-herald">
-        <fieldset class="fieldset" aria-describedby="hint-herald error-herald">
-          <legend class="label">Arauto</legend>
-          <p class="hint" id="hint-herald">Quem pegou o Arauto do Vale até os 10 minutos.</p>
-          <p class="error" id="error-herald" hidden></p>
-          <div class="radios">
-            <label class="radio"><input type="radio" name="herald" value="blue"> Time azul</label>
-            <label class="radio"><input type="radio" name="herald" value="red"> Time vermelho</label>
-            <label class="radio"><input type="radio" name="herald" value="none" checked> Ninguém</label>
+          <span class="versus" aria-hidden="true">x</span>
+          <div class="stepper stepper-red" id="group-red_towers">
+            <button class="step" type="button" data-target="red_towers" data-delta="-1" aria-label="Menos uma torre do time vermelho">−</button>
+            <input class="count" id="red_towers" name="red_towers" type="number" inputmode="numeric"
+                   min="0" max="4" step="1" value="0" aria-label="Torres destruídas pelo time vermelho">
+            <button class="step" type="button" data-target="red_towers" data-delta="1" aria-label="Mais uma torre do time vermelho">+</button>
           </div>
-        </fieldset>
-      </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group" id="group-dragon" aria-describedby="hint-dragon error-dragon">
+        <legend class="label">Dragão</legend>
+        <p class="hint" id="hint-dragon">O primeiro nasce aos 5:00 e o próximo só 5 minutos depois do abate, então cabe um até os 10.</p>
+        <p class="error" id="error-dragon" hidden></p>
+        <div class="segmented">
+          <label class="segment segment-blue"><input type="radio" name="dragon" value="blue"><span>Azul</span></label>
+          <label class="segment"><input type="radio" name="dragon" value="none" checked><span>Ninguém</span></label>
+          <label class="segment segment-red"><input type="radio" name="dragon" value="red"><span>Vermelho</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="group" id="group-herald" aria-describedby="hint-herald error-herald">
+        <legend class="label">Arauto do Vale <span class="tag">regra de 2020</span></legend>
+        <p class="hint" id="hint-herald">Em 2020 o Arauto nascia antes dos 10 minutos. Hoje ele nasce aos 15:00 e esse espaço é das Larvas do Vazio, que estes dados não têm.</p>
+        <p class="error" id="error-herald" hidden></p>
+        <div class="segmented">
+          <label class="segment segment-blue"><input type="radio" name="herald" value="blue"><span>Azul</span></label>
+          <label class="segment"><input type="radio" name="herald" value="none" checked><span>Ninguém</span></label>
+          <label class="segment segment-red"><input type="radio" name="herald" value="red"><span>Vermelho</span></label>
+        </div>
+      </fieldset>
 
       <p class="error form-error" id="form-error" role="alert" hidden></p>
       <button class="button" id="submit" type="submit">Calcular chance</button>
@@ -108,21 +123,21 @@
       <h2 class="visually-hidden">Resultado</h2>
       <div id="result-content" hidden>
         <p class="result-main" id="result-main"></p>
-        <div class="bar" aria-hidden="true">
-          <span class="bar-blue" id="bar-blue"></span>
-          <span class="bar-red" id="bar-red"></span>
+        <div class="odds">
+          <span class="odds-blue" id="legend-blue"></span>
+          <div class="bar" aria-hidden="true">
+            <span class="bar-blue" id="bar-blue"></span>
+            <span class="bar-red" id="bar-red"></span>
+          </div>
+          <span class="odds-red" id="legend-red"></span>
         </div>
-        <p class="bar-legend">
-          <span class="legend-blue" id="legend-blue"></span>
-          <span class="legend-red" id="legend-red"></span>
-        </p>
         <p class="explanation" id="result-explanation"></p>
       </div>
     </section>
   </main>
 
   <footer class="disclaimer">
-    <p>Demonstração educacional, não prevê partidas reais com garantia.</p>
+    <p>Dados de partidas de 2020. Demonstração educacional, não prevê partidas reais com garantia.</p>
   </footer>
   <script src="app.js"></script>
 </body>

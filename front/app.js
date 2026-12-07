@@ -14,6 +14,8 @@ const NUMBER_FIELDS = {
 const CHOICE_FIELDS = ["dragon", "herald"];
 const OWNERS = ["blue", "red", "none"];
 const ALL_FIELDS = Object.keys(NUMBER_FIELDS).concat(CHOICE_FIELDS);
+const SLIDER_FIELDS = ["gold_diff", "xp_diff"];
+const SLIDER_UNITS = { gold_diff: "de ouro", xp_diff: "de experiência" };
 
 const $ = (id) => document.getElementById(id);
 
@@ -23,11 +25,45 @@ function rangeMessage(name) {
 }
 
 function choiceMessage() {
-  return "Escolha time azul, time vermelho ou ninguém.";
+  return "Escolha azul, ninguém ou vermelho.";
 }
 
 function percent(value) {
   return Math.round(value * 100) + "%";
+}
+
+function thousands(value) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/* ---------- tug-of-war sliders ---------- */
+
+// The slider runs right-to-left (CSS direction: rtl), so a positive value
+// (blue ahead) sits on the left, on the blue side of the screen.
+function updateSlider(name) {
+  const input = $(name);
+  const { min, max } = NUMBER_FIELDS[name];
+  const value = Number(input.value);
+  const position = ((max - value) / (max - min)) * 100;
+  const side = value > 0 ? "blue" : value < 0 ? "red" : "";
+  input.style.setProperty("--from", Math.min(position, 50) + "%");
+  input.style.setProperty("--to", Math.max(position, 50) + "%");
+  input.style.setProperty("--fill", side ? `var(--${side})` : "var(--line)");
+  const readout = $("readout-" + name);
+  readout.dataset.side = side;
+  readout.textContent = side
+    ? `${side === "blue" ? "Azul" : "Vermelho"} +${thousands(Math.abs(value))} ${SLIDER_UNITS[name]}`
+    : "Empate";
+}
+
+/* ---------- steppers (kills and towers) ---------- */
+
+function step(name, delta) {
+  const input = $(name);
+  const { min, max } = NUMBER_FIELDS[name];
+  const current = /^\d+$/.test(input.value.trim()) ? Number(input.value) : 0;
+  input.value = Math.min(max, Math.max(min, current + delta));
+  setFieldError(name, "");
 }
 
 /* ---------- field errors ---------- */
@@ -117,11 +153,16 @@ function showServerErrors(body) {
 function showResult(data) {
   const blue = Number(data.blue_win_probability);
   const red = Number(data.red_win_probability);
-  $("result-main").textContent = `${percent(blue)} de chance de vitória do time azul`;
+  let headline = "Jogo aberto: nenhum time é favorito";
+  if (percent(blue) !== percent(red)) {
+    const leader = blue > red ? "azul" : "vermelho";
+    headline = `Time ${leader} favorito, com ${percent(Math.max(blue, red))} de chance de vitória`;
+  }
+  $("result-main").textContent = headline;
   $("bar-blue").style.width = (blue * 100) + "%";
   $("bar-red").style.width = (red * 100) + "%";
-  $("legend-blue").textContent = `Azul ${percent(blue)}`;
-  $("legend-red").textContent = `Vermelho ${percent(red)}`;
+  $("legend-blue").textContent = percent(blue);
+  $("legend-red").textContent = percent(red);
   $("result-explanation").textContent = String(data.explanation || "");
   $("result-content").hidden = false;
 }
@@ -171,3 +212,15 @@ async function onSubmit(event) {
 }
 
 $("predict-form").addEventListener("submit", onSubmit);
+
+SLIDER_FIELDS.forEach((name) => {
+  $(name).addEventListener("input", () => {
+    setFieldError(name, "");
+    updateSlider(name);
+  });
+  updateSlider(name);
+});
+
+document.querySelectorAll(".step").forEach((button) => {
+  button.addEventListener("click", () => step(button.dataset.target, Number(button.dataset.delta)));
+});
