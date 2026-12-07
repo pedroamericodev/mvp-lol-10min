@@ -1,4 +1,4 @@
-"""API "Aos 10 minutos": blue team win chance in ranked LoL, from the 10-minute state."""
+"""API "Win Condition": win chance of each team in ranked LoL, from the 10-minute state."""
 from flask import jsonify, make_response, redirect, request
 from flask_cors import CORS
 from flask_openapi3 import Info, OpenAPI, Tag
@@ -10,9 +10,9 @@ from model_loader import ModelLoader
 from predictor import Predictor, build_features
 from schemas import ErrorResponse, PredictBody, PredictResponse
 
-INFO = Info(title="Aos 10 minutos API", version="1.0.0",
-            description="Chance de vitória do time azul em partidas ranqueadas de League of "
-                        "Legends (Diamante), a partir do estado do jogo aos 10 minutos.")
+INFO = Info(title="Win Condition API", version="1.1.0",
+            description="Chance de vitória de cada time em partidas ranqueadas de League of "
+                        "Legends (Diamante), a partir do placar aos 10 minutos.")
 PREDICTION_TAG = Tag(name="Previsão", description="Chance de vitória aos 10 minutos")
 HTTP_MESSAGES = {404: "Recurso não encontrado.", 405: "Método não permitido.",
                  413: "Requisição grande demais."}

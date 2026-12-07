@@ -82,5 +82,5 @@ def explain(factor, row):
     return (f"Neste cenário, o fator mais associado à probabilidade é {article} "
             f"{factor['label']}: "
             f"{describe_value(feature, value)}. Se os times estivessem empatados nesse "
-            f"quesito, a chance do time azul mudaria cerca de {points} pontos percentuais. "
-            + ASSOCIATION_NOTE)
+            f"quesito, a chance de vitória de cada time mudaria cerca de {points} "
+            "pontos percentuais. " + ASSOCIATION_NOTE)
