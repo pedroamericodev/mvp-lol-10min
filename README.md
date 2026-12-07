@@ -10,6 +10,8 @@ Para quem não joga League of Legends, o bloco "Como funciona uma partida" expli
 
 MVP da sprint Qualidade de Software, Segurança e Sistemas Inteligentes (pós-graduação PUC-Rio).
 
+**Vídeo de apresentação:** https://youtu.be/eyuyQ1ViZ7k
+
 > Demonstração educacional. O modelo descreve associações observadas em partidas de 2020 e não prevê partidas reais com garantia. O mapa mudou desde então: hoje o Arauto do Vale nasce aos 15:00 e as Larvas do Vazio, que não existiam em 2020, ocupam o começo do jogo. O modelo não conhece as larvas.
 
 ## Dataset
