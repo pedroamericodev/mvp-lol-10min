@@ -32,11 +32,13 @@ ASSOCIATION_NOTE = ("Isso indica uma associação observada nas partidas usadas 
                     "não uma relação de causa.")
 
 
-def top_factor(predictor, row):
-    """Feature whose value, replaced by 0 (teams tied on it), moves the chance the most.
+def factors(predictor, row):
+    """Every feature with how much replacing it by 0 (teams tied on it) moves the chance.
 
-    Returns {"feature", "label", "impact"}, impact being the absolute change of the
-    blue win probability (0 to 1). Ties go to the first feature in the FEATURES order.
+    Returns one {"feature", "label", "impact", "favors"} per feature, sorted by impact
+    (descending, ties in the FEATURES order). impact is the absolute change of the blue win
+    probability (0 to 1); favors is the side the real value helps: "blue" if the real chance
+    of blue is higher than with the feature at 0, "red" if lower, "none" if equal.
     """
     neutralized = []
     for index in range(len(FEATURES)):
@@ -46,10 +48,30 @@ def top_factor(predictor, row):
     chances = predictor.blue_chances([list(row)] + neutralized)
     base, others = chances[0], chances[1:]
     impacts = [abs(base - other) for other in others]
-    best = max(range(len(FEATURES)), key=lambda index: impacts[index])
-    feature = FEATURES[best]
-    return {"feature": feature, "label": FEATURE_LABELS[feature],
-            "impact": round(impacts[best], 4)}
+    # sorted() is stable, so equal impacts keep the FEATURES order.
+    order = sorted(range(len(FEATURES)), key=lambda index: -impacts[index])
+    return [{"feature": FEATURES[index], "label": FEATURE_LABELS[FEATURES[index]],
+             "impact": round(impacts[index], 4), "favors": side(base, others[index])}
+            for index in order]
+
+
+def side(base, neutralized):
+    """Team helped by the real value: its chance is higher with it than with the tie."""
+    if base > neutralized:
+        return "blue"
+    if base < neutralized:
+        return "red"
+    return "none"
+
+
+def top_factor_of(all_factors):
+    """The first (most influential) factor, without the side it favors."""
+    return {key: value for key, value in all_factors[0].items() if key != "favors"}
+
+
+def top_factor(predictor, row):
+    """Feature whose value, replaced by 0, moves the chance the most (see factors)."""
+    return top_factor_of(factors(predictor, row))
 
 
 def format_number(value):

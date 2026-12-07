@@ -155,12 +155,22 @@ Formato da resposta (valores ilustrativos):
   "blue_win_probability": 0.7312,
   "red_win_probability": 0.2688,
   "top_factor": {"feature": "gold_diff", "label": "diferença de ouro", "impact": 0.18},
+  "factors": [
+    {"feature": "gold_diff", "label": "diferença de ouro", "impact": 0.18, "favors": "blue"},
+    {"feature": "xp_diff", "label": "diferença de experiência", "impact": 0.06, "favors": "blue"},
+    {"feature": "dragons_diff", "label": "dragão", "impact": 0.05, "favors": "blue"},
+    {"feature": "towers_diff", "label": "diferença de torres", "impact": 0.02, "favors": "red"},
+    {"feature": "kills_diff", "label": "diferença de abates", "impact": 0.002, "favors": "red"},
+    {"feature": "heralds_diff", "label": "arauto", "impact": 0.0, "favors": "none"}
+  ],
   "explanation": "Neste cenário, o fator mais associado à probabilidade é a diferença de ouro: ...",
   "disclaimer": "Demonstração educacional, não prevê partidas reais com garantia."
 }
 ```
 
 `top_factor` é obtido trocando cada feature por 0 (times empatados naquele quesito) e medindo quanto a probabilidade muda; o de maior variação é o fator mais influente. A frase descreve associação, não causa.
+
+`factors` traz as 6 features com o mesmo cálculo, da maior para a menor variação (empate na ordem das features), e `favors` diz qual time o valor real favorece: `blue` se a chance do azul é maior com o valor real do que com o quesito empatado, `red` se é menor e `none` se a feature já é 0. `top_factor` é sempre o primeiro item de `factors`, sem `favors`. No modelo treinado, abates e torres têm peso levemente negativo quando o ouro já está na conta, então podem aparecer favorecendo o time que está atrás nesses quesitos.
 
 Erros: 422 para entrada inválida (com o campo e o motivo), 413 para corpo acima de 2 KB, 404/405 genéricos e 500 sem detalhes internos.
 
