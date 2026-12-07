@@ -1,5 +1,7 @@
 # Aos 10 minutos
 
+[![tests](https://github.com/pedroamericodev/mvp-lol-10min/actions/workflows/tests.yml/badge.svg)](https://github.com/pedroamericodev/mvp-lol-10min/actions/workflows/tests.yml)
+
 Estima a probabilidade de o time azul vencer uma partida de League of Legends a partir do placar aos 10 minutos de jogo.
 
 MVP da sprint Qualidade de Software, Segurança e Sistemas Inteligentes (pós-graduação PUC-Rio).
