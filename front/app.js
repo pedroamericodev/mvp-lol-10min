@@ -31,6 +31,15 @@ const RARE_OPPOSITE_MIN = 750;
 
 const FACTORS_SHOWN = 3;
 const SIDE_NAMES = { blue: "azul", red: "vermelho" };
+// Short names shown in the result; the API labels are longer ("diferença de ...").
+const FACTOR_NAMES = {
+  gold_diff: "Ouro",
+  xp_diff: "Experiência",
+  kills_diff: "Abates",
+  towers_diff: "Torres",
+  dragons_diff: "Dragão",
+  heralds_diff: "Arauto",
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -211,35 +220,52 @@ function points(impact) {
   return (impact * 100).toFixed(1).replace(".", ",") + " p.p.";
 }
 
-/** The first factors that favour a team; an empty list when the API sends none (older API). */
+/** The factors that favour a team, largest first, at most FACTORS_SHOWN; null when the API sends none (older API). */
 function pickFactors(data) {
-  if (!data || !Array.isArray(data.factors)) return [];
+  if (!data || !Array.isArray(data.factors)) return null;
   return data.factors
     .filter((item) => item && SIDE_NAMES[item.favors] && Number.isFinite(Number(item.impact)))
+    .sort((a, b) => Number(b.impact) - Number(a.impact))
     .slice(0, FACTORS_SHOWN);
 }
 
-function factorItem(item) {
+function factorName(item) {
+  if (FACTOR_NAMES[item.feature]) return FACTOR_NAMES[item.feature];
+  const label = String(item.label || item.feature || "");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function span(className, text) {
+  const element = document.createElement("span");
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function factorItem(item, rank, largest) {
   const li = document.createElement("li");
   li.className = "factor";
   li.dataset.side = item.favors;
-  const label = document.createElement("span");
-  label.className = "factor-label";
-  label.textContent = String(item.label || item.feature || "");
-  const value = document.createElement("span");
-  value.className = "factor-points";
-  value.textContent = points(Number(item.impact));
-  const side = document.createElement("span");
-  side.className = "factor-side";
-  side.textContent = "a favor do " + SIDE_NAMES[item.favors];
-  li.append(label, value, side);
+  const name = span("factor-name", factorName(item) + " ");
+  name.append(span("factor-side", "a favor do " + SIDE_NAMES[item.favors]));
+  const bar = span("factor-bar");
+  bar.setAttribute("aria-hidden", "true");
+  const fill = span("");
+  const share = largest > 0 ? (Number(item.impact) / largest) * 100 : 0;
+  fill.style.setProperty("--share", share + "%");
+  bar.append(fill);
+  li.append(span("factor-rank", String(rank)), name, span("factor-points", points(Number(item.impact))), bar);
   return li;
 }
 
 function showFactors(data) {
   const factors = pickFactors(data);
-  $("factors-list").replaceChildren(...factors.map(factorItem));
-  $("factors").hidden = factors.length === 0;
+  $("factors").hidden = factors === null;
+  if (factors === null) return;
+  const largest = factors.length ? Number(factors[0].impact) : 0;
+  $("factor-list").replaceChildren(...factors.map((item, index) => factorItem(item, index + 1, largest)));
+  $("factor-list").hidden = factors.length === 0;
+  $("factors-empty").hidden = factors.length > 0;
 }
 
 function showResult(data, body) {

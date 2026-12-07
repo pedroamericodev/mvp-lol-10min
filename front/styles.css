@@ -55,50 +55,90 @@ h1 {
   font-size: 1.125rem;
 }
 
-/* ---------- how a game works ---------- */
+/* ---------- how a game works (primer) ---------- */
 
-.how {
+.primer {
   margin: 0 0 24px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
 }
 
-.how-summary {
-  padding: 14px 20px;
+.primer summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 20px;
   font-weight: 600;
   cursor: pointer;
+  list-style: none;
 }
 
-.how-summary:focus-visible {
+.primer summary::-webkit-details-marker {
+  display: none;
+}
+
+.primer summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 1.25rem;
+}
+
+.primer[open] summary::after {
+  content: "2";
+}
+
+.primer summary:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+  border-radius: 8px;
 }
 
-.how-body {
-  padding: 0 20px 16px;
+.primer-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.primer-body {
+  padding: 0 20px 20px;
   border-top: 1px solid var(--line);
 }
 
-.how-body p {
-  margin: 14px 0 12px;
+.primer-intro {
+  margin: 16px 0;
 }
 
-.how-list {
+.primer-list {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 10px 16px;
   margin: 0;
-  font-size: 0.9375rem;
 }
 
-.how-list dt {
-  font-weight: 600;
-}
-
-.how-list dd {
-  margin: 0;
+.primer-list dt {
+  padding-top: 2px;
   color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.primer-list dd {
+  margin: 0;
+}
+
+.primer-foot {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9375rem;
 }
 
 /* ---------- form ---------- */
@@ -167,15 +207,16 @@ h1 {
   vertical-align: middle;
 }
 
-.hint {
-  margin: 0 0 10px;
+.why {
+  margin: 0 0 4px;
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
-.hint-why {
-  margin-bottom: 4px;
-  color: var(--text);
+.note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .error {
@@ -488,15 +529,28 @@ h1 {
 
 .factors {
   margin: 0 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .factors-title {
-  margin: 0 0 8px;
-  font-size: 1rem;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.factors-list {
+.factors-sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.factor-list {
+  display: grid;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -504,50 +558,88 @@ h1 {
 
 .factor {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1.25rem 1fr auto;
   align-items: baseline;
-  gap: 12px;
-  padding: 8px 0 8px 12px;
-  border-left: 3px solid var(--line);
+  column-gap: 12px;
+  row-gap: 6px;
 }
 
-.factor + .factor {
-  margin-top: 6px;
+.factor-rank {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.875rem;
 }
 
-.factor[data-side="blue"] {
-  border-left-color: var(--blue);
+.factor-name {
+  font-weight: 600;
 }
 
-.factor[data-side="red"] {
-  border-left-color: var(--red);
+.factor-side {
+  margin-left: 8px;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .factor-points {
   font-family: var(--mono);
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.factor-side {
-  min-width: 9.5ch;
-  font-size: 0.9375rem;
-  font-weight: 600;
+.factor-bar {
+  grid-column: 2 / -1;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.factor-bar span {
+  display: block;
+  width: var(--share, 0%);
+  height: 100%;
 }
 
 .factor[data-side="blue"] .factor-side {
   color: var(--blue);
 }
 
+.factor[data-side="blue"] .factor-bar span {
+  background: var(--blue);
+}
+
 .factor[data-side="red"] .factor-side {
   color: var(--red);
 }
 
-.rare-note {
+.factor[data-side="red"] .factor-bar span {
+  background: var(--red);
+}
+
+.factors-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.rare {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 16px 0 0;
   padding-top: 12px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+}
+
+.rare[hidden] {
+  display: none;
+}
+
+.rare svg {
+  flex: none;
+  margin-top: 3px;
 }
 
 /* ---------- fixed disclaimer ---------- */
@@ -599,19 +691,17 @@ h1 {
     width: 38px;
   }
 
-  .how-list {
+  .primer-list {
     grid-template-columns: 1fr;
+    gap: 2px;
   }
 
-  .how-list dd {
-    margin-bottom: 6px;
-  }
-
-  .factor {
-    grid-template-columns: 1fr auto;
+  .primer-list dd {
+    margin-bottom: 10px;
   }
 
   .factor-side {
-    grid-column: 1 / -1;
+    display: block;
+    margin-left: 0;
   }
 }
