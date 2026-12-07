@@ -101,6 +101,8 @@ pip install -r requirements-dev.txt
 
 `requirements-dev.txt` inclui `api/requirements.txt` e as ferramentas de teste. Para só rodar a API, basta `pip install -r api/requirements.txt`.
 
+Sem ambiente virtual também funciona: com Python 3.12 ou 3.13, rode `python -m pip install -r requirements-dev.txt` direto no Python da máquina e siga os passos abaixo normalmente. O venv é recomendado porque as versões são fixadas (o scikit-learn precisa ser exatamente 1.9.1 para carregar o modelo) e a instalação global pode trocar versões usadas por outros projetos. Para só avaliar o modelo, sem instalar nada, basta o notebook no Colab.
+
 ### 2. Subir a API
 
 ```bash
