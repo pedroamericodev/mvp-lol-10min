@@ -73,7 +73,7 @@ O notebook roda do início ao fim no Google Colab: abra pelo botão acima e use 
 
 ## Como rodar
 
-Requisito: Python 3.13.
+Requisito: Python 3.12 ou 3.13 (testado nas duas versões pela CI). Python 3.11 não funciona: as versões fixadas do numpy e do scikit-learn exigem 3.12 ou mais novo.
 
 ### 1. Clonar e criar o ambiente virtual
 
