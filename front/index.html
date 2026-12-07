@@ -20,6 +20,22 @@
       <p class="lead">Chance de vitória de cada time em partidas ranqueadas de League of Legends (Diamante), a partir do placar aos 10 minutos.</p>
     </header>
 
+    <details class="primer" id="primer">
+      <summary><span>Como funciona uma partida</span><span class="primer-hint">1 min de leitura</span></summary>
+      <div class="primer-body">
+        <p class="primer-intro">Dois times de cinco jogadores, azul e vermelho, se enfrentam num mapa. Vence quem destruir primeiro o Nexus, a construção central na base do outro time. Aos 10 minutos ninguém venceu ainda, mas estes números já mostram quem está na frente:</p>
+        <dl class="primer-list">
+          <dt>Ouro</dt><dd>Dinheiro que cada jogador ganha durante a partida e gasta em itens que o deixam mais forte.</dd>
+          <dt>Experiência</dt><dd>Pontos que sobem o nível dos personagens; nível mais alto dá mais força nas lutas.</dd>
+          <dt>Abates</dt><dd>Vezes em que um time derrubou um jogador do outro, que fica fora do jogo por alguns segundos.</dd>
+          <dt>Torres</dt><dd>Estruturas de defesa no caminho até o Nexus; derrubar uma abre passagem e rende ouro.</dd>
+          <dt>Dragão</dt><dd>Monstro neutro do mapa; o time que o derrota ganha um bônus que dura a partida toda.</dd>
+          <dt>Arauto</dt><dd>Outro monstro neutro; quem o derrota pode usá-lo para derrubar torres mais rápido.</dd>
+        </dl>
+        <p class="primer-foot">O modelo olha só esses números aos 10 minutos e compara com cerca de 10 mil partidas ranqueadas de 2020 para estimar quem costuma vencer.</p>
+      </div>
+    </details>
+
     <form id="predict-form" novalidate>
       <div class="teams" aria-hidden="true">
         <span class="team team-blue">Time azul</span>
@@ -31,11 +47,12 @@
           <label class="label" for="gold_diff">Vantagem de ouro</label>
           <output class="readout" id="readout-gold_diff" for="gold_diff">Empate</output>
         </div>
-        <p class="hint" id="hint-gold_diff">Puxe para o lado do time que está na frente.</p>
+        <p class="why" id="why-gold_diff">Mais ouro compra itens melhores antes do rival.</p>
+        <p class="note" id="hint-gold_diff">Puxe para o lado do time que está na frente.</p>
         <p class="error" id="error-gold_diff" hidden></p>
         <input class="slider" id="gold_diff" name="gold_diff" type="range"
                min="-12000" max="12000" step="100" value="0"
-               aria-describedby="hint-gold_diff error-gold_diff">
+               aria-describedby="why-gold_diff hint-gold_diff error-gold_diff">
       </div>
 
       <div class="group" id="group-xp_diff">
@@ -43,15 +60,17 @@
           <label class="label" for="xp_diff">Vantagem de experiência</label>
           <output class="readout" id="readout-xp_diff" for="xp_diff">Empate</output>
         </div>
-        <p class="hint" id="hint-xp_diff">Puxe para o lado do time que está na frente.</p>
+        <p class="why" id="why-xp_diff">Nível mais alto costuma vencer as lutas.</p>
+        <p class="note" id="hint-xp_diff">Puxe para o lado do time que está na frente.</p>
         <p class="error" id="error-xp_diff" hidden></p>
         <input class="slider" id="xp_diff" name="xp_diff" type="range"
                min="-10000" max="10000" step="100" value="0"
-               aria-describedby="hint-xp_diff error-xp_diff">
+               aria-describedby="why-xp_diff hint-xp_diff error-xp_diff">
       </div>
 
-      <fieldset class="group score" id="group-kills">
+      <fieldset class="group score" id="group-kills" aria-describedby="why-kills">
         <legend class="label">Abates</legend>
+        <p class="why" id="why-kills">Cada abate dá ouro a quem abate e tira o rival do mapa por um tempo.</p>
         <p class="error" id="error-blue_kills" hidden></p>
         <p class="error" id="error-red_kills" hidden></p>
         <div class="score-line">
@@ -71,9 +90,10 @@
         </div>
       </fieldset>
 
-      <fieldset class="group score" id="group-towers">
+      <fieldset class="group score" id="group-towers" aria-describedby="why-towers">
         <legend class="label">Torres destruídas</legend>
-        <p class="hint">Aos 10 minutos só caem torres externas; nos dados, nenhum time passou de 4.</p>
+        <p class="why" id="why-towers">Cada torre derrubada abre caminho até a base rival e rende ouro.</p>
+        <p class="note">Aos 10 minutos só caem torres externas; nos dados, nenhum time passou de 4.</p>
         <p class="error" id="error-blue_towers" hidden></p>
         <p class="error" id="error-red_towers" hidden></p>
         <div class="score-line">
@@ -93,9 +113,10 @@
         </div>
       </fieldset>
 
-      <fieldset class="group" id="group-dragon" aria-describedby="hint-dragon error-dragon">
+      <fieldset class="group" id="group-dragon" aria-describedby="why-dragon hint-dragon error-dragon">
         <legend class="label">Dragão</legend>
-        <p class="hint" id="hint-dragon">O primeiro nasce aos 5:00 e o próximo só 5 minutos depois do abate, então cabe um até os 10.</p>
+        <p class="why" id="why-dragon">Dá ao time um bônus que dura a partida inteira.</p>
+        <p class="note" id="hint-dragon">O primeiro nasce aos 5:00 e o próximo só 5 minutos depois do abate, então cabe um até os 10.</p>
         <p class="error" id="error-dragon" hidden></p>
         <div class="segmented">
           <label class="segment segment-blue"><input type="radio" name="dragon" value="blue"><span>Azul</span></label>
@@ -104,9 +125,10 @@
         </div>
       </fieldset>
 
-      <fieldset class="group" id="group-herald" aria-describedby="hint-herald error-herald">
+      <fieldset class="group" id="group-herald" aria-describedby="why-herald hint-herald error-herald">
         <legend class="label">Arauto do Vale <span class="tag">regra de 2020</span></legend>
-        <p class="hint" id="hint-herald">Em 2020 o Arauto nascia antes dos 10 minutos. Hoje ele nasce aos 15:00 e esse espaço é das Larvas do Vazio, que estes dados não têm.</p>
+        <p class="why" id="why-herald">Ajuda a derrubar torres, que abrem caminho até a base.</p>
+        <p class="note" id="hint-herald">Em 2020 o Arauto nascia antes dos 10 minutos. Hoje ele nasce aos 15:00 e esse espaço é das Larvas do Vazio, que estes dados não têm.</p>
         <p class="error" id="error-herald" hidden></p>
         <div class="segmented">
           <label class="segment segment-blue"><input type="radio" name="herald" value="blue"><span>Azul</span></label>
@@ -131,7 +153,14 @@
           </div>
           <span class="odds-red" id="legend-red"></span>
         </div>
+        <div class="factors" id="factors" hidden>
+          <h3 class="factors-title">Por que esse resultado</h3>
+          <p class="factors-sub">Quanto a chance mudaria se os times estivessem empatados em cada item (p.p. = pontos percentuais).</p>
+          <ol class="factor-list" id="factor-list"></ol>
+          <p class="factors-empty" id="factors-empty" hidden>Nenhum fator se destaca: os times estão empatados em tudo.</p>
+        </div>
         <p class="explanation" id="result-explanation"></p>
+        <p class="rare" id="rare-note" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r="0.6" fill="currentColor" stroke="none"/></svg><span>Combinação rara nos dados: ouro e experiência apontam para times diferentes, e poucas partidas de 2020 foram assim. Leia esta chance com cautela.</span></p>
       </div>
     </section>
   </main>
