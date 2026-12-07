@@ -1,6 +1,6 @@
 # Segurança
 
-Análise de segurança do app *Aos 10 minutos*: uma API Flask local (`127.0.0.1:5000`) com um modelo scikit-learn embarcado e um front-end estático (`127.0.0.1:8000`). É uma demonstração local, sem autenticação, sem banco de dados e sem dados de usuário.
+Análise de segurança do app *Win Condition*: uma API Flask local (`127.0.0.1:5000`) com um modelo scikit-learn embarcado e um front-end estático (`127.0.0.1:8000`). É uma demonstração local, sem autenticação, sem banco de dados e sem dados de usuário.
 
 ## STRIDE
 

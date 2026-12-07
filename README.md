@@ -1,12 +1,14 @@
-# Aos 10 minutos
+# Win Condition
 
 [![tests](https://github.com/pedroamericodev/mvp-lol-10min/actions/workflows/tests.yml/badge.svg)](https://github.com/pedroamericodev/mvp-lol-10min/actions/workflows/tests.yml)
 
-Estima a probabilidade de o time azul vencer uma partida de League of Legends a partir do placar aos 10 minutos de jogo.
+Estima a chance de vitória de cada time numa partida ranqueada de League of Legends a partir do placar aos 10 minutos de jogo.
+
+No front, ouro e experiência são sliders de cabo de guerra (azul à esquerda, vermelho à direita), abates e torres aparecem como placar e dragão e arauto como Azul / Ninguém / Vermelho.
 
 MVP da sprint Qualidade de Software, Segurança e Sistemas Inteligentes (pós-graduação PUC-Rio).
 
-> Demonstração educacional. O modelo descreve associações observadas em partidas de 2020 e não prevê partidas reais com garantia.
+> Demonstração educacional. O modelo descreve associações observadas em partidas de 2020 e não prevê partidas reais com garantia. O mapa mudou desde então: hoje o Arauto do Vale nasce aos 15:00 e as Larvas do Vazio, que não existiam em 2020, ocupam o começo do jogo. O modelo não conhece as larvas.
 
 ## Dataset
 
