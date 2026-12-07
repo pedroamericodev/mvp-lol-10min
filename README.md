@@ -4,7 +4,9 @@
 
 Estima a chance de vitória de cada time numa partida ranqueada de League of Legends a partir do placar aos 10 minutos de jogo.
 
-No front, ouro e experiência são sliders de cabo de guerra (azul à esquerda, vermelho à direita), abates e torres aparecem como placar e dragão e arauto como Azul / Ninguém / Vermelho.
+No front, ouro e experiência são sliders de cabo de guerra (azul à esquerda, vermelho à direita), abates e torres aparecem como placar e dragão e arauto como Azul / Ninguém / Vermelho. A roda do mouse sobre um controle aumenta ou diminui o valor.
+
+Para quem não joga League of Legends, o bloco "Como funciona uma partida" explica o jogo e cada campo traz uma dica do que ele significa. O resultado mostra o time favorito, os fatores que mais pesaram com o lado que cada um favorece e um aviso quando a combinação informada é rara nas partidas reais.
 
 MVP da sprint Qualidade de Software, Segurança e Sistemas Inteligentes (pós-graduação PUC-Rio).
 
